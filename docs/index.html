@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en" data-mode="demo">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Convert HQ — by Xavon-art</title>
+  <meta name="description" content="Convert HQ by Xavon-art: a goofy office full of slacking agents that converts documents, images, video, audio, and downloads YouTube + TikTok (no watermark) while you watch.">
+  <meta name="theme-color" content="#f4ecdc">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1a17'/%3E%3Cpath d='M20 18h18l8 8v20H20z' fill='%23f4ecdc'/%3E%3Cpath d='M38 18v8h8' fill='none' stroke='%23e4572e' stroke-width='3'/%3E%3Cpath d='M25 36h14M25 42h9' stroke='%231b1a17' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#work-order">Skip to the work order</a>
+
+  <div class="app" id="app" data-dept="files">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="42" height="42">
+            <rect x="2" y="2" width="44" height="44" rx="12" fill="#1b1a17"/>
+            <path d="M14 12h14l7 7v17H14z" fill="#f7f0e1"/>
+            <path d="M28 12v7h7" fill="none" stroke="#e4572e" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M18 25l5 5 7-8" fill="none" stroke="#e4572e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>Convert HQ</h1>
+          <p>Head office of <strong>Xavon-art</strong> · 4 departments · 19 odd jobs</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="office-clock" aria-label="Office clock">
+          <span class="clock-dot" aria-hidden="true"></span>
+          <span id="office-status">Office is open</span>
+          <span class="clock-sep">·</span>
+          <span id="office-time">9:00 AM</span>
+        </div>
+        <a class="top-link" href="#work-order">Work order ↓</a>
+      </div>
+    </header>
+
+    <div class="demo-strip" id="demo-strip" hidden>
+      <strong>STATIC DEMO</strong>
+      <span>Docs, images &amp; audio convert right here in your browser. Video &amp; YouTube/TikTok downloads need the local engine — <a href="https://github.com/Xavon-art/xavon-convert-hq#run-it" target="_blank" rel="noopener">run it locally</a>.</span>
+    </div>
+
+    <main class="layout">
+      <!-- ── Stage: the office ─────────────────────────────────────── -->
+      <section class="stage" aria-label="The Convert HQ office floor">
+        <div class="stage-hud">
+          <div class="hud-left">
+            <span class="rec-chip" id="cam-chip"><i aria-hidden="true"></i> LOBBY CAM</span>
+            <span class="hud-dept" id="hud-dept">Whole floor</span>
+          </div>
+          <div class="hud-right">
+            <button class="hud-btn" id="btn-floor" type="button" title="Zoom out to see the whole floor">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Whole floor
+            </button>
+          </div>
+        </div>
+
+        <div class="viewport" id="viewport">
+          <div class="world" id="world" aria-hidden="false">
+            <!-- SVG office world injected by js/office.js -->
+          </div>
+
+          <!-- Lead cam card -->
+          <aside class="lead-cam" id="lead-cam" aria-live="polite">
+            <div class="lead-avatar" id="lead-avatar" aria-hidden="true"></div>
+            <div class="lead-info">
+              <div class="lead-name">
+                <span class="lead-tag">LEAD</span> Xavon-art
+                <span class="lead-role">runs every department</span>
+              </div>
+              <p class="lead-bubble" id="lead-bubble">Psst. Pick a job and my people will pretend to work.</p>
+            </div>
+          </aside>
+
+          <!-- Department quick focus chips over the stage -->
+          <nav class="floor-chips" id="floor-chips" aria-label="Jump to a department"></nav>
+
+          <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+        </div>
+
+        <div class="ticker" aria-label="Office gossip ticker">
+          <span class="ticker-label">HQ WIRE</span>
+          <div class="ticker-track"><span id="ticker-text">Loading the rumour mill…</span></div>
+        </div>
+      </section>
+
+      <!-- ── Work order panel ──────────────────────────────────────── -->
+      <aside class="panel" id="work-order" aria-label="Work order">
+        <div class="panel-clip" aria-hidden="true"></div>
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">WORK ORDER</p>
+            <h2>What are we converting?</h2>
+          </div>
+          <span class="panel-stamp" id="panel-stamp">Form 19-B</span>
+        </div>
+
+        <div class="dept-tabs" id="dept-tabs" role="tablist" aria-label="Departments"></div>
+
+        <div class="dept-banner" id="dept-banner">
+          <div class="dept-banner-icon" id="dept-banner-icon" aria-hidden="true"></div>
+          <div class="dept-banner-text">
+            <h3 id="dept-banner-name">File Department</h3>
+            <p id="dept-banner-tag">Paper, pixels, and polite paperwork.</p>
+          </div>
+          <div class="dept-crew" id="dept-crew" aria-label="Crew on duty"></div>
+        </div>
+
+        <div class="tool-list" id="tool-list" role="tablist" aria-label="Tools in this department"></div>
+
+        <form class="job-form" id="job-form" novalidate>
+          <div class="job-head">
+            <div class="job-title">
+              <span class="job-arrow" id="job-arrow" aria-hidden="true"></span>
+              <div>
+                <h3 id="job-name">Word to PDF</h3>
+                <p id="job-desc">Turn a Word document into a clean, print-ready PDF.</p>
+              </div>
+            </div>
+            <div class="job-meta" id="job-meta"></div>
+          </div>
+
+          <!-- Local file input -->
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose or drop a file">
+            <input type="file" id="file-input" hidden>
+            <div class="drop-art" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="46" height="46"><path d="M32 42V14m0 0L20 26m12-12l12 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 42v8a6 6 0 006 6h36a6 6 0 006-6v-8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+            </div>
+            <div class="drop-text">
+              <strong id="drop-title">Drop your file here</strong>
+              <span id="drop-hint">or click to browse · DOCX up to 50 MB</span>
+            </div>
+            <button class="drop-clear" id="drop-clear" type="button" hidden aria-label="Remove chosen file">✕</button>
+          </div>
+
+          <!-- Remote URL input -->
+          <div class="url-box" id="url-box" hidden>
+            <label for="url-input" id="url-label">Paste a YouTube link</label>
+            <div class="url-row">
+              <span class="url-icon" id="url-icon" aria-hidden="true"></span>
+              <input type="url" id="url-input" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=…">
+            </div>
+          </div>
+
+          <div class="options" id="job-options"></div>
+
+          <div class="form-error" id="form-error" role="alert" hidden></div>
+
+          <button class="convert-btn" id="convert-btn" type="submit">
+            <span class="convert-btn-label" id="convert-btn-label">Convert it</span>
+            <span class="convert-btn-arrow" aria-hidden="true">→</span>
+          </button>
+          <p class="form-note" id="form-note">Files are deleted automatically after an hour. No accounts, no drama.</p>
+        </form>
+
+        <!-- Progress -->
+        <div class="progress-card" id="progress-card" hidden aria-live="polite">
+          <div class="progress-top">
+            <div class="progress-spinner" aria-hidden="true"><span></span></div>
+            <div class="progress-copy">
+              <strong id="progress-stage">Clocking in…</strong>
+              <span id="progress-sub">The crew is pretending to look busy.</span>
+            </div>
+            <span class="progress-pct" id="progress-pct">0%</span>
+          </div>
+          <div class="bar"><i id="progress-bar"></i></div>
+          <div class="stress">
+            <div class="stress-head">
+              <span>STRESS LEVEL</span>
+              <span id="stress-label">Chill</span>
+            </div>
+            <div class="stress-track"><i id="stress-fill"></i></div>
+          </div>
+          <p class="progress-quote" id="progress-quote">“Everything is fine,” says the intern.</p>
+        </div>
+
+        <!-- Result -->
+        <div class="result-card" id="result-card" hidden aria-live="polite">
+          <div class="result-burst" aria-hidden="true">★</div>
+          <p class="result-kicker" id="result-kicker">CONVERSION COMPLETE</p>
+          <h3 id="result-name">sample.pdf</h3>
+          <p class="result-meta" id="result-meta">28.5 KB · ready to download</p>
+          <div class="result-preview" id="result-preview"></div>
+          <div class="result-actions">
+            <a class="btn primary" id="result-download" href="#" download>Download file</a>
+            <button class="btn ghost" id="result-again" type="button">Convert another</button>
+          </div>
+        </div>
+
+        <div class="error-card" id="error-card" hidden role="alert">
+          <strong>The office dropped the paperwork.</strong>
+          <p id="error-text"></p>
+          <button class="btn ghost" id="error-retry" type="button">Try again</button>
+        </div>
+
+        <div class="panel-foot">
+          <span id="panel-foot-note">Please only download videos you own or have permission to use.</span>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="site-foot">
+      <span>Convert HQ — a tiny, slightly unhinged file conversion office by <strong>Xavon-art</strong>.</span>
+      <span>Conversions run on your own computer. YouTube &amp; TikTok downloads use <code>yt-dlp</code>; respect creators' rights.</span>
+    </footer>
+  </div>
+
+  <script src="./js/vendor/mammoth.browser.min.js"></script>
+  <script src="./js/vendor/jspdf.umd.min.js"></script>
+  <script src="./js/vendor/html2canvas.min.js"></script>
+  <script src="./js/vendor/lamejs.iife.js"></script>
+  <script type="module" src="./js/demo-engine.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

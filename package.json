@@ -1,0 +1,27 @@
+{
+  "name": "xavon-convert-hq",
+  "version": "1.0.0",
+  "description": "Convert HQ — a playful 3D-office file converter by Xavon-art. Docs, images, video, audio, YouTube and TikTok in one place.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node scripts/test-convert.mjs",
+    "build:pages": "node scripts/build-pages.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "mammoth": "^1.13.1",
+    "marked": "^18.4.5",
+    "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1"
+  }
+}
