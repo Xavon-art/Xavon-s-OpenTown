@@ -27,7 +27,7 @@ const CSP = [
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
   "font-src 'self'",
-  "connect-src 'self' blob: data:",
+  "connect-src 'self' blob: data: https://igzzstngfdfxxyqfomgz.supabase.co wss://igzzstngfdfxxyqfomgz.supabase.co",
   "frame-src 'self' blob: data:",
   "object-src 'none'",
   "base-uri 'self'"

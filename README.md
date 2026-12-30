@@ -1,42 +1,37 @@
-# Convert HQ 🏢
+# Xavon's Open Town
 
-[![Convert HQ — the office crew hard at work](assets/cover.gif)](https://xavon-art.github.io/xavon-convert-hq/)
+**▶ Visit the town: [xavon-art.github.io/Xavon-s-OpenTown](https://xavon-art.github.io/Xavon-s-OpenTown/)**
 
-**▶ Try the live demo: [xavon-art.github.io/xavon-convert-hq](https://xavon-art.github.io/xavon-convert-hq/)** — the static demo converts documents, images and audio right in your browser. Video conversions and YouTube / TikTok downloads need the full local engine described below.
+A pixel town that doubles as the open-source portfolio of **Xavon-art** (Julius Matro). Walk in with WASD or tap-to-move, pick a pixel avatar, enter City Hall (**Xavon HQ**) and the service buildings, chat with other real visitors, and let the town crew convert your files while you watch.
 
-An all-in-one file converter wrapped in a tiny, chaotic office simulator. Four departments, sixteen avatar agents who would rather slack off than work, and one boss — **Xavon-art** — who somehow keeps the whole building running.
+![Open Town](https://img.shields.io/badge/mayor-Xavon--art-e4572e) ![Node](https://img.shields.io/badge/node-%3E%3D20-221c16) ![Frontend](https://img.shields.io/badge/frontend-vanilla%20JS-f4ecdc) ![Realtime](https://img.shields.io/badge/lobby-Supabase%20Realtime-2f8f4e)
 
-Pick a job, the camera zooms into the responsible department, the crew snaps awake, and the file comes out the other side. Yes, it actually converts — no fake progress bars.
+## What's in town
 
-![Convert HQ](https://img.shields.io/badge/lead-Xavon--art-ff5c39) ![Node](https://img.shields.io/badge/node-%3E%3D20-3c2a21) ![No build step](https://img.shields.io/badge/frontend-vanilla%20JS-f2c14e)
+- **A living pixel town** — buildings, stalls, a lake, a soccer field with NPCs, builders on "coming soon" project plots, and wandering residents, all drawn on one canvas with a top-down follow camera.
+- **You** — first visit asks for a name and a look: quick presets (male, female, other) or full customization (hair style, skin, hair color, shirt, pants). Change it anytime from the avatar button.
+- **Controls** — `WASD` / arrow keys on desktop, or tap anywhere to auto-walk (MOBA style). On touch devices a D-pad and action button appear automatically.
+- **Enterable buildings** — mansions like a Pokémon town: walk in, the desk clerk asks what you need, and you pick a tool. Wandering NPCs queue up with their own requests.
+- **Town Chat** — a public chatbox with an online count. Real visitors show up, walk around the town, and appear in the roster via Supabase Realtime. On the static GitHub Pages build the town still works solo if the network is unavailable (`Local mode`).
+- **City Hall — Xavon HQ** — lists every department and project in town, with shortcuts to all services.
 
-## The floor plan
+## Services (all 19 tools)
 
-| Department | Crew | Tools |
+| Department | Tools | GitHub Pages (static) |
 | --- | --- | --- |
-| **File Department** | Mira, Jun, Tito, Lia | Word → PDF, TXT → PDF, Markdown → PDF, Image → PDF, PNG → JPG, JPG → PNG, WEBP → PNG |
-| **Video Department** | Nico, Bea, Ravi, Cleo | MOV → MP4, MKV → MP4, WEBM → MP4, AVI → MP4, MP4 → GIF |
-| **Audio Department** | Kai, Sofi, Milo, Nica | MP3 → WAV, WAV → MP3, M4A → MP3, OGG → MP3, MP4 → MP3 |
-| **Night Shift (Downloads)** | Riku, Tala, Toto, Ace | YouTube → MP4 (1080p / 720p / 480p), TikTok → MP4 (no watermark) |
+| **File Department** | Word → PDF, TXT → PDF, Markdown → PDF, Image → PDF, PNG → JPG, JPG → PNG, WEBP → PNG | Runs fully in the browser |
+| **Video Department** | MOV → MP4, MKV → MP4, WEBM → MP4, AVI → MP4, MP4 → GIF | Needs the local engine (ffmpeg) |
+| **Audio Department** | MP3 → WAV, WAV → MP3, M4A → MP3, OGG → MP3, MP4 → MP3 | Runs fully in the browser |
+| **Downloads** | YouTube → MP4 (1080p / 720p / 480p), TikTok → MP4 (no watermark) | Needs the local engine (yt-dlp) |
 
-While idle, agents sleep at their desks with `zzz`, snack, gossip, scroll their phones, vibe to music, or look after the office cat. Select a department and the camera zooms in; start a conversion and they get to work (with a stress meter); finish and confetti falls.
+On the static site, tools that need ffmpeg / yt-dlp show a clear "local engine" notice instead of a fake progress bar.
 
-## Requirements
+## Run it locally
 
-- **Node.js 20+**
-- **ffmpeg + ffprobe** on your `PATH` (for video, audio, images, and muxing downloads)
-- **Google Chrome, Edge, or Chromium** (used headlessly to render PDFs)
-- **Python 3 + yt-dlp** for YouTube / TikTok downloads:
-  ```bash
-  python -m pip install -U "yt-dlp[default]" curl_cffi
-  ```
-  `curl_cffi` helps yt-dlp get past TikTok's bot checks.
-
-Nothing needs to be installed globally if you prefer pointing to binaries with environment variables (see below).
-
-## Run it
+Requirements for the full engine: **Node.js 20+**, **ffmpeg + ffprobe** on `PATH`, **Chrome / Edge / Chromium** (headless PDF rendering), and **Python 3 + yt-dlp** for YouTube / TikTok:
 
 ```bash
+python -m pip install -U "yt-dlp[default]" curl_cffi
 npm install
 npm start
 ```
@@ -44,46 +39,36 @@ npm start
 Open **http://localhost:3000**.
 
 ```bash
-npm run dev          # auto-restart on server file changes
+npm run dev          # auto-restart on server changes
 npm test             # offline test suite (all 17 local tools + validation)
 npm test -- --online # also downloads one live YouTube and one live TikTok video
-npm run build:pages  # rebuild the static GitHub Pages demo into docs/
+npm run build:pages  # rebuild the static GitHub Pages site into docs/
 ```
 
-The first run creates `storage/` for uploads and outputs; files older than one hour are deleted automatically.
+Uploads and outputs live in `storage/` and are deleted automatically after one hour.
 
 ## Configuration
 
-All optional. Set them in your shell before `npm start`.
+All optional; set them in your shell before `npm start`.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `PORT` | `3000` | HTTP port |
-| `HOST` | `127.0.0.1` | Bind address (set `0.0.0.0` to expose on your LAN) |
+| `HOST` | `127.0.0.1` | Bind address (`0.0.0.0` to expose on your LAN) |
 | `CONVERT_HQ_STORAGE` | `./storage` | Where uploads and outputs live |
 | `CONVERT_HQ_TTL_MS` | `3600000` | How long finished jobs/files are kept (min 60 s) |
-| `CONVERT_HQ_CONCURRENCY` | `2` | Max jobs converting at the same time |
-| `FFMPEG_PATH` / `FFPROBE_PATH` | from `PATH` | Paths to ffmpeg / ffprobe |
-| `CHROME_PATH` | auto-detected | Path to Chrome / Edge / Chromium |
-| `YTDLP_PATH` | `yt-dlp` | Path to the yt-dlp executable |
-
-On PowerShell:
-
-```powershell
-$env:PORT = "8080"
-$env:CHROME_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"
-npm start
-```
+| `CONVERT_HQ_CONCURRENCY` | `2` | Max jobs converting at once |
+| `FFMPEG_PATH` / `FFPROBE_PATH` | from `PATH` | ffmpeg / ffprobe binaries |
+| `CHROME_PATH` | auto-detected | Chrome / Edge / Chromium binary |
+| `YTDLP_PATH` | `yt-dlp` | yt-dlp executable |
 
 ## How it works
 
-- **Backend** — Node ESM + Express 5 + Multer 2. `server.js` exposes `POST /api/jobs`, `GET /api/jobs/:id`, `GET /api/jobs/:id/download`, `GET /api/catalog`, `GET /api/health`.
-  - Documents (DOCX via `mammoth`, Markdown via `marked`, TXT, images) are rendered to HTML and printed to PDF with headless Chrome.
-  - Video, audio, and image conversions run through `ffmpeg` / `ffprobe` (H.264 + AAC MP4 with `faststart`).
-  - YouTube / TikTok downloads run through `yt-dlp` with host allowlists; TikTok output is picked from a non-watermarked stream and named `... (no watermark).mp4`.
-- **Frontend** — vanilla ES modules, no build step. The four offices are hand-built inline SVG cutaway dioramas in `public/js/office.js`; a small camera controller scales/translates the world to zoom between the lobby and each department. `public/js/app.js` drives the work order, uploads with progress, polls the job, and shows the finished file's preview.
-- **Shared catalog** — `shared/catalog.js` is the single source of truth for departments and tools, imported by both server and browser.
-- **Static demo (GitHub Pages)** — `npm run build:pages` copies the same UI into `docs/` with `data-mode="demo"`, a strict CSP, and browser vendor libraries (mammoth, marked, jsPDF, html2canvas, lamejs) from `devDependencies`. `public/js/demo-engine.js` converts DOCX / TXT / Markdown / images → PDF (DOM → html2canvas → jsPDF), PNG ↔ JPG, WEBP → PNG (canvas), and MP3 ↔ WAV / M4A / OGG / MP4 → MP3 (Web Audio + WAV encoder + lamejs) entirely in the browser. Video tools and YouTube / TikTok downloads show a friendly note pointing to the local engine, since they need ffmpeg / yt-dlp.
+- **Frontend** — vanilla ES modules, no build step. `public/js/town.js` runs the walking, camera and tap-to-move; `render.js` / `sprites.js` / `world.js` draw the pixel town and characters; `realtime.js` handles Supabase Realtime presence (who is online, avatar look, position) and public chat; `app.js` wires the HUD, avatar editor, building interiors, room dialogue and converter panel.
+- **Lobby** — Supabase project `supabase-champagne-ball`: Realtime broadcast channel `open-town-lobby` for position updates + chat, and presence for the online count. Identity is a per-tab uid with the profile kept in `localStorage`; no accounts or personal data are stored.
+- **Static GitHub Pages build** — `npm run build:pages` copies the same UI into `docs/` with `data-mode="demo"`, a strict CSP, vendor libraries (mammoth, marked, jsPDF, html2canvas, lamejs, supabase-js), and `public/js/demo-engine.js` converting DOCX / TXT / Markdown / images → PDF, PNG ↔ JPG, WEBP → PNG, and MP3 ↔ WAV / M4A / OGG / MP4 → MP3 in the browser. Realtime chat/players work on Pages too.
+- **Backend** — Node ESM + Express 5 + Multer 2. `POST /api/jobs`, `GET /api/jobs/:id`, `GET /api/jobs/:id/download`, `GET /api/catalog`, `GET /api/health`. Documents are rendered to HTML and printed to PDF with headless Chrome; video/audio/image conversions use ffmpeg; YouTube/TikTok downloads use yt-dlp with host allowlists and pick a non-watermarked TikTok stream.
+- **Shared catalog** — `shared/catalog.js` is the single source of truth for departments and tools, imported by server and browser.
 
 ```
 server.js                 Express app, job queue, routes
@@ -92,24 +77,28 @@ src/converters.js         Local converters (ffmpeg, PDF)
 src/render.js             Headless Chrome PDF + document HTML
 src/social.js             yt-dlp wrapper + URL validation
 src/proc.js               Child process helper
-public/index.html         Page shell
-public/css/styles.css     Visual system + office/agent animations
-public/js/office.js       SVG offices, agents, camera controller
-public/js/app.js          Work order, upload, polling, results, lead cam
+public/index.html         Town shell + HUD, chat, avatar editor, interiors
+public/css/styles.css     Pixel/Game Boy visual system
+public/js/world.js        Town map, buildings, stalls, lake, plots, NPC routes
+public/js/render.js       Static world renderer
+public/js/sprites.js      Avatar looks, presets, pixel people
+public/js/town.js         Walking, follow camera, tap-to-move, interior rooms
+public/js/realtime.js     Supabase Realtime presence + chat
+public/js/converter.js    Service panel (tools, options, upload, progress, result)
 public/js/demo-engine.js  Browser-side converters for the static demo
+public/js/app.js          HUD, avatar editor, interiors, chat, converters
 scripts/test-convert.mjs  Test suite (+ scripts/fixtures)
 scripts/build-pages.mjs   Builds docs/ for GitHub Pages
-docs/                     Generated static demo (served by GitHub Pages)
-assets/cover.gif          README cover animation
+docs/                     Generated static GitHub Pages site
 ```
 
 ## Notes & limits
 
-- YouTube / TikTok downloads depend on yt-dlp keeping up with those platforms; if a download fails, update yt-dlp first (`python -m pip install -U "yt-dlp[default]"`).
 - Only download videos you own or have permission to save. Respect each platform's terms of service.
-- This app binds to localhost by default and keeps no database, accounts, or analytics.
-- On the GitHub Pages demo everything runs client-side, so conversions are limited by your browser's memory and codecs (e.g. DRM-free MP4/M4A audio only, no video encoding); the demo badge links back to this section for the full engine.
-- TikTok occasionally serves different streams per region/account; the server rejects any format flagged as a watermarked `download` variant.
+- YouTube / TikTok downloads depend on yt-dlp keeping up with those platforms; update it if a download fails.
+- The static demo runs client-side, limited by your browser's memory and codecs; video conversion and downloads need the local engine.
+- The local server binds to localhost and keeps no database, accounts, or analytics.
+- Silkscreen font by Jason Kottke (SIL Open Font License).
 
 ## License
 

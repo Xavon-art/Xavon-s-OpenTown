@@ -1,7 +1,7 @@
 {
-  "name": "xavon-convert-hq",
+  "name": "xavon-open-town",
   "version": "1.0.0",
-  "description": "Convert HQ — a playful 3D-office file converter by Xavon-art. Docs, images, video, audio, YouTube and TikTok in one place.",
+  "description": "Xavon's Open Town — a pixel town portfolio by Xavon-art. Walk around, enter city hall and service buildings, chat with real visitors, and convert docs, images, video, audio, YouTube and TikTok.",
   "type": "module",
   "private": true,
   "scripts": {
@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@breezystack/lamejs": "^1.2.7",
+    "@supabase/supabase-js": "^2.121.0",
     "html2canvas": "^1.4.1",
     "jspdf": "^4.2.1"
   }

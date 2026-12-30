@@ -266,7 +266,7 @@ app.use((req, res, next) => {
   if (!req.path.startsWith('/api/') || req.path === '/api/health') {
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://igzzstngfdfxxyqfomgz.supabase.co wss://igzzstngfdfxxyqfomgz.supabase.co; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
     );
   }
   next();
@@ -307,7 +307,7 @@ function safeUnlink(filePath) {
 }
 
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, name: 'Convert HQ', lead: 'Xavon-art', activeJobs });
+  res.json({ ok: true, name: "Xavon's Open Town", lead: 'Xavon-art', activeJobs });
 });
 
 app.get('/api/catalog', (req, res) => {
@@ -461,5 +461,5 @@ app.use((error, req, res, next) => {
 });
 
 app.listen(PORT, HOST, () => {
-  console.log(`Convert HQ by Xavon-art is open at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
+  console.log(`Xavon's Open Town is open at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
 });
