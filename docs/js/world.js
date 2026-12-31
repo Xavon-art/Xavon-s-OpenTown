@@ -41,6 +41,25 @@ export const BUILDINGS = [
 
 export const getBuilding = (id) => BUILDINGS.find((b) => b.id === id) || null;
 
+// Decorative residential ring: 4x3 gable houses, 3 variants (A, B balcony, C awning + crates).
+export const HOUSES = [
+  { id: 'h1', x: 8, y: 3, w: 4, h: 3, doorX: 9, variant: 'A', roof: 'terracotta', icon: 'book', accent: '#C93F4A' },
+  { id: 'h2', x: 14, y: 3, w: 4, h: 3, doorX: 15, variant: 'B', roof: 'slate', icon: 'note', accent: '#2E9090' },
+  { id: 'h3', x: 19, y: 21, w: 4, h: 3, doorX: 20, variant: 'C', roof: 'terracotta', icon: 'cup', accent: '#D8A52F' },
+  { id: 'h4', x: 19, y: 26, w: 4, h: 3, doorX: 20, variant: 'A', roof: 'slate', icon: 'leaf', accent: '#3F8F4F' },
+  { id: 'h5', x: 37, y: 8, w: 4, h: 3, doorX: 38, variant: 'B', roof: 'terracotta', icon: 'star', accent: '#C93F4A' },
+  { id: 'h6', x: 42, y: 8, w: 4, h: 3, doorX: 43, variant: 'A', roof: 'slate', icon: 'heart', accent: '#C93F4A' },
+  { id: 'h7', x: 56, y: 21, w: 4, h: 3, doorX: 57, variant: 'C', roof: 'slate', icon: 'wrench', accent: '#2E9090' },
+  { id: 'h8', x: 56, y: 26, w: 4, h: 3, doorX: 57, variant: 'B', roof: 'terracotta', icon: 'note', accent: '#D8A52F' }
+];
+
+// Border lampposts (drawn on the blocked border tiles, purely decorative).
+export const LAMPS = [
+  ...Array.from({ length: 15 }, (_, i) => [4 + i * 4, 1]),
+  ...Array.from({ length: 10 }, (_, i) => [1, 6 + i * 4]),
+  ...Array.from({ length: 10 }, (_, i) => [MAP_W - 2, 6 + i * 4])
+];
+
 export const PLAZA = { x: 23, y: 15, w: 19, h: 17 }; // x23..41, y15..31
 export const FOUNTAIN = { x: 31, y: 20, w: 3, h: 3 };
 export const LAKE = { x: 24, y: 40, w: 11, h: 7, sandX: 23, sandW: 13, sandY: 39, sandH: 8 };
@@ -92,6 +111,7 @@ blockRect(MAP_W - 2, 0, 2, MAP_H);
 blockRect(0, 0, MAP_W, 2);
 blockRect(0, MAP_H - 2, MAP_W, 2);
 BUILDINGS.forEach((b) => blockRect(b.x, b.y, b.w, b.h));
+HOUSES.forEach((h) => blockRect(h.x, h.y, h.w, h.h));
 blockRect(FOUNTAIN.x, FOUNTAIN.y, FOUNTAIN.w, FOUNTAIN.h);
 blockRect(LAKE.x, LAKE.y, LAKE.w, LAKE.h);
 STALLS.forEach((s) => blockRect(s.x, s.y, s.w, s.h));

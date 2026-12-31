@@ -5,7 +5,7 @@ import {
   getBuilding, findPath, nearestWalkable, tileCenter, pointBlocked, buildingAt, randomWalkableIn
 } from './world.js';
 import { drawPerson, drawTag, normalizeLook, PRESETS, SKINS, HAIRS, SHIRTS, PANTS } from './sprites.js';
-import { buildWorldCanvas } from './render.js';
+import { buildWorldChunks } from './render.js';
 
 const SPEED = 88;
 const KEYMAP = { w: 'up', arrowup: 'up', s: 'down', arrowdown: 'down', a: 'left', arrowleft: 'left', d: 'right', arrowright: 'right' };
@@ -89,9 +89,9 @@ function makeSoccer(field) {
 
 export function createTown(canvas, opts = {}) {
   const ctx = canvas.getContext('2d', { alpha: false });
-  let staticCanvas = buildWorldCanvas();
+  let chunks = buildWorldChunks();
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => { staticCanvas = buildWorldCanvas(); }).catch(() => {});
+    document.fonts.ready.then(() => { chunks = buildWorldChunks(); }).catch(() => {});
   }
 
   const player = {
@@ -445,6 +445,13 @@ export function createTown(canvas, opts = {}) {
     if (!camInit) { camX = txc; camY = tyc; camInit = true; }
     else { camX += (txc - camX) * 0.16; camY += (tyc - camY) * 0.16; }
 
+    // Camera culling: only paint what the screen is looking at, plus a small margin
+    // for tall sprites and bubbles above heads.
+    const vx0 = camX - 24;
+    const vy0 = camY - 72;
+    const vx1 = camX + vw + 24;
+    const vy1 = camY + vh + 24;
+
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = '#2f7d3a';
@@ -452,14 +459,19 @@ export function createTown(canvas, opts = {}) {
     ctx.save();
     ctx.scale(zoom, zoom);
     ctx.translate(-camX, -camY);
-    ctx.drawImage(staticCanvas, 0, 0);
-    drawFountainFx(t);
+    for (const c of chunks) {
+      if (c.x < vx1 && c.x + c.w > vx0 && c.y < vy1 && c.y + c.h > vy0) ctx.drawImage(c.canvas, c.x, c.y);
+    }
+    const fcx = (FOUNTAIN.x + FOUNTAIN.w / 2) * TS;
+    const fcy = (FOUNTAIN.y + FOUNTAIN.h / 2) * TS;
+    if (fcx > vx0 - 32 && fcx < vx1 + 32 && fcy > vy0 - 32 && fcy < vy1 + 32) drawFountainFx(t);
 
     const list = [];
-    for (const n of npcs) list.push({ kind: 'npc', y: n.y, x: n.x, ref: n });
-    for (const [id, r] of remotes) list.push({ kind: 'remote', y: r.y, x: r.x, ref: r, id });
-    list.push({ kind: 'ball', y: ball.y, x: ball.x, ref: ball });
-    list.push({ kind: 'player', y: player.y, x: player.x, ref: player });
+    const inView = (e) => e.x > vx0 && e.x < vx1 && e.y > vy0 && e.y < vy1;
+    for (const n of npcs) if (inView(n)) list.push({ kind: 'npc', y: n.y, x: n.x, ref: n });
+    for (const [id, r] of remotes) if (inView(r)) list.push({ kind: 'remote', y: r.y, x: r.x, ref: r, id });
+    if (inView(ball)) list.push({ kind: 'ball', y: ball.y, x: ball.x, ref: ball });
+    if (inView(player)) list.push({ kind: 'player', y: player.y, x: player.x, ref: player });
     list.sort((a, b) => a.y - b.y || a.x - b.x);
 
     for (const e of list) {

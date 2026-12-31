@@ -11,6 +11,8 @@ import {
   PRESETS, STYLES, SKINS, HAIRS, SHIRTS, PANTS,
   normalizeLook, drawPerson, drawAvatarPreview, drawTag
 } from './sprites.js';
+import { WATER } from './render.js';
+import { paintRoomBase, paintRoomDesk, paintCrewStation } from './rooms.js';
 
 const $ = (id) => document.getElementById(id);
 const PROFILE_KEY = 'opentown.profile.v1';
@@ -302,7 +304,7 @@ const DEPT_GREET = {
   files: "Welcome to Files Hall! I'm Mira. What are we turning into paper today — a Word doc, a pile of images, maybe a PDF? Pick a service and the crew will handle it.",
   video: "Hey hey, Video Hall! I'm Nico. Drop a clip on the desk and we'll flip it to MP4, MP3 or a GIF. Nobody panic — mostly.",
   audio: "Welcome to Audio Hall! I'm Kai. Got a track that needs a new format? Choose a service and the crew will work their magic.",
-  download: "Psst, over here at Download Dock! I'm Riku. Paste a YouTube or TikTok link and we'll fetch it clean — no watermark, promise."
+  download: "Psst, over here at Download Hall! I'm Riku. Paste a YouTube or TikTok link and we'll fetch it clean — no watermark, promise."
 };
 const HQ_LINE = "Welcome to Xavon HQ, traveler! I'm Mayor Xavon. Tap a department below — or walk to any building in town — and my crew will take care of your files.";
 
@@ -434,122 +436,22 @@ const DESK_LOOKS = {
   download: normalizeLook({ skin: SKINS[2], hair: HAIRS[6], shirt: '#2563eb', pants: PANTS[0], style: 'long' })
 };
 
-function drawWindow(ctx, x, y) {
-  ctx.fillStyle = '#7a5029';
-  ctx.fillRect(x - 3, y - 3, 64, 52);
-  ctx.fillStyle = '#9fe0f6';
-  ctx.fillRect(x, y, 58, 46);
-  ctx.fillStyle = '#d6f4ff';
-  ctx.fillRect(x + 7, y + 9, 18, 5);
-  ctx.fillRect(x + 12, y + 5, 10, 4);
-  ctx.fillStyle = '#7a5029';
-  ctx.fillRect(x + 27, y, 4, 46);
-  ctx.fillRect(x, y + 21, 58, 4);
-  ctx.fillStyle = '#5f3d1e';
-  ctx.fillRect(x - 5, y + 47, 68, 4);
-}
-
-function drawPlant(ctx, x, baseY) {
-  ctx.fillStyle = '#6f3a1f';
-  ctx.fillRect(x - 8, baseY - 12, 16, 4);
-  ctx.fillStyle = '#8a4b2a';
-  ctx.fillRect(x - 7, baseY - 10, 14, 10);
-  ctx.fillStyle = '#256c30';
-  ctx.fillRect(x - 3, baseY - 28, 6, 18);
-  ctx.fillRect(x - 11, baseY - 27, 9, 10);
-  ctx.fillRect(x + 2, baseY - 25, 10, 8);
-  ctx.fillStyle = '#3fa34d';
-  ctx.fillRect(x - 8, baseY - 32, 12, 8);
-  ctx.fillRect(x - 13, baseY - 24, 7, 6);
-  ctx.fillRect(x + 4, baseY - 29, 7, 6);
-}
-
 function drawRoom(now) {
   if (!roomCtx) return;
   const ctx = roomCtx;
-  const W = 480, H = 160;
   ctx.setTransform(2, 0, 0, 2, 0, 0);
   ctx.imageSmoothingEnabled = false;
 
   const hq = room.mode === 'hq';
   const dept = hq ? null : (getDept(room.dept) || DEPARTMENTS[0]);
-  const accent = hq ? '#b83a2e' : dept.color;
-  const accentDeep = hq ? '#7e2219' : dept.deep;
-  const accentSoft = hq ? '#ffe9c9' : dept.soft;
+  const key = hq ? 'hq' : dept.id;
   const t = room.t;
+  ctx._t = t;
   const celebrating = room.celebrateUntil > now;
   const failing = room.failUntil > now;
   const busy = room.busy;
 
-  // Wall + floor
-  ctx.fillStyle = '#f4e8d2';
-  ctx.fillRect(0, 0, W, 86);
-  ctx.fillStyle = accentSoft;
-  ctx.fillRect(0, 0, W, 12);
-  ctx.fillStyle = accent;
-  ctx.fillRect(0, 12, W, 3);
-  ctx.fillStyle = '#e6d3b3';
-  ctx.fillRect(0, 70, W, 16);
-  ctx.fillStyle = '#d6c09b';
-  for (let x = 0; x < W; x += 24) ctx.fillRect(x, 70, 2, 16);
-  ctx.fillStyle = '#b89d74';
-  ctx.fillRect(0, 70, W, 2);
-  ctx.fillRect(0, 85, W, 2);
-
-  ctx.fillStyle = '#c58f55';
-  ctx.fillRect(0, 86, W, H - 86);
-  ctx.fillStyle = '#b27c45';
-  for (let y = 100; y < H; y += 14) ctx.fillRect(0, y, W, 1);
-  ctx.fillStyle = '#d09d63';
-  for (let y = 100; y < H; y += 14) {
-    for (let x = (((y / 14) | 0) % 2) * 28; x < W; x += 56) ctx.fillRect(x, y - 13, 1, 13);
-  }
-
-  // Rug
-  ctx.fillStyle = accentDeep;
-  ctx.fillRect(146, 116, 188, 38);
-  ctx.fillStyle = accentSoft;
-  ctx.fillRect(150, 120, 180, 30);
-  ctx.fillStyle = accent;
-  ctx.fillRect(154, 124, 172, 22);
-  ctx.fillStyle = 'rgba(255,255,255,0.16)';
-  ctx.fillRect(158, 128, 164, 2);
-
-  // Windows, banner, clock
-  drawWindow(ctx, 34, 26);
-  drawWindow(ctx, 388, 26);
-  ctx.fillStyle = accentDeep;
-  ctx.fillRect(146, 14, 188, 38);
-  ctx.fillStyle = accent;
-  ctx.fillRect(149, 17, 182, 32);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#fff8e7';
-  ctx.font = '5px Silkscreen, monospace';
-  ctx.fillText('OPEN TOWN', 240, 24);
-  ctx.font = '9px Silkscreen, monospace';
-  ctx.fillStyle = '#241a14';
-  ctx.fillText((hq ? 'XAVON HQ' : dept.name.toUpperCase()).slice(0, 17), 241, 36);
-  ctx.fillStyle = '#fff8e7';
-  ctx.fillText((hq ? 'XAVON HQ' : dept.name.toUpperCase()).slice(0, 17), 240, 35);
-
-  // Clock
-  ctx.fillStyle = '#7a5029';
-  ctx.fillRect(350, 22, 22, 22);
-  ctx.fillStyle = '#fff8e7';
-  ctx.fillRect(352, 24, 18, 18);
-  ctx.fillStyle = '#241a14';
-  ctx.fillRect(360, 26, 2, 7);
-  ctx.save();
-  ctx.translate(361, 33);
-  ctx.rotate((Math.floor(t / 6) % 12) * (Math.PI / 6));
-  ctx.fillRect(-1, -6, 2, 6);
-  ctx.restore();
-  ctx.fillRect(360, 32, 3, 3);
-
-  // Plants in the corners
-  drawPlant(ctx, 20, 156);
-  drawPlant(ctx, 460, 156);
+  paintRoomBase(ctx, key, t, busy);
 
   // Crew slots
   const crew = hq
@@ -567,16 +469,7 @@ function drawRoom(now) {
     const py = slot.y - Math.round(hop);
     const sway = busy ? Math.sin(t * 6 + i) * 0.7 : 0;
     drawPerson(ctx, Math.round(px + sway), py - Math.round(bob), member.look, 'down', 0);
-
-    // Tiny work desk + laptop
-    ctx.fillStyle = '#9a6a3c';
-    ctx.fillRect(px - 16, py - 8, 32, 5);
-    ctx.fillStyle = '#7a5029';
-    ctx.fillRect(px - 15, py - 3, 30, 5);
-    ctx.fillStyle = '#2c2f38';
-    ctx.fillRect(px + 4, py - 14, 9, 7);
-    ctx.fillStyle = busy ? ((Math.floor(t * 8 + i) % 2) ? '#9be8ff' : '#6fd0f0') : '#4b5568';
-    ctx.fillRect(px + 5, py - 13, 7, 4);
+    paintCrewStation(ctx, key, px, py, i, t, busy);
 
     // Speech bubble
     let text;
@@ -594,40 +487,17 @@ function drawRoom(now) {
     // Sweat drop when stressed
     if (busy && i % 2 === 0) {
       const dy = (t * 18 + i * 9) % 10;
-      ctx.fillStyle = '#7fd7ff';
+      ctx.fillStyle = WATER;
       ctx.fillRect(px + 9, py - 25 + dy, 2, 3);
     }
   });
 
-  // Desk NPC (speaker / Mayor)
+  // Desk NPC (speaker / Mayor) drawn before the desk so the desk overlaps their lap
   const deskLook = hq ? DESK_LOOKS.hq : (DESK_LOOKS[room.dept] || CREW_LOOKS[0]);
   const deskBob = busy ? Math.sin(t * 8) * 0.8 : 0;
   drawPerson(ctx, 240, 128 + Math.round(deskBob), deskLook, 'down', 0, hq ? { mayor: true } : undefined);
 
-  // Central desk
-  ctx.fillStyle = '#b07a45';
-  ctx.fillRect(192, 114, 96, 12);
-  ctx.fillStyle = '#8a5a30';
-  ctx.fillRect(194, 126, 92, 16);
-  ctx.fillStyle = '#6f4522';
-  ctx.fillRect(194, 138, 92, 4);
-  ctx.fillStyle = accent;
-  ctx.fillRect(196, 126, 88, 2);
-  ctx.fillStyle = '#f4e8d2';
-  ctx.fillRect(219, 129, 42, 9);
-  ctx.fillStyle = '#241a14';
-  ctx.font = '5px Silkscreen, monospace';
-  ctx.fillText(hq ? 'MAYOR' : String(dept.short).toUpperCase(), 240, 134);
-  // desk clutter: paper + tiny plant
-  ctx.fillStyle = '#fff8e7';
-  ctx.fillRect(204, 118, 12, 7);
-  ctx.fillStyle = '#d6c09b';
-  ctx.fillRect(206, 120, 8, 1);
-  ctx.fillRect(206, 122, 6, 1);
-  ctx.fillStyle = '#3fa34d';
-  ctx.fillRect(272, 112, 6, 8);
-  ctx.fillStyle = '#8a4b2a';
-  ctx.fillRect(271, 120, 8, 6);
+  paintRoomDesk(ctx, key, t, busy);
 
   // Desk NPC status bubble
   let deskBubble;
@@ -643,7 +513,7 @@ function drawRoom(now) {
 
   // Confetti when a job is done
   if (celebrating) {
-    const colors = ['#e4572e', '#f2c14e', '#7357e8', '#3fa34d', '#0f8f82', '#e05a8a'];
+    const colors = ['#F08A5D', '#D8A52F', '#7357E8', '#3F8F4F', '#2E9090', '#C93F4A'];
     const age = 1 - Math.max(0, (room.celebrateUntil - now) / 3800);
     for (let i = 0; i < 46; i += 1) {
       const x = (i * 41 + Math.sin(t * 3 + i) * 14) % 468 + 6;
